@@ -17,8 +17,12 @@ const editing = { workouts: null, meals: null };
 
 // Each workout record is one set. Older entries with a `sets` count still add up correctly.
 const totals = list => list.reduce(
-  (t, w) => ({ sets: t.sets + (w.sets ?? 1), reps: t.reps + w.reps * (w.sets ?? 1) }),
-  { sets: 0, reps: 0 });
+  (t, w) => ({
+    sets: t.sets + (w.sets ?? 1),
+    reps: t.reps + w.reps * (w.sets ?? 1),
+    weight: t.weight + (w.weight || 0) * w.reps * (w.sets ?? 1),
+  }),
+  { sets: 0, reps: 0, weight: 0 });
 
 function groupWorkouts(list) {
   const groups = new Map();
@@ -39,10 +43,10 @@ function previousTotals(name, day, all) {
   return { day: latest, ...totals(past.filter(w => dayOf(w) === latest)) };
 }
 
-function deltaSpan(label, now, before) {
+function deltaSpan(label, now, before, unit = '') {
   const span = document.createElement('span');
   const pct = before ? ((now - before) / before) * 100 : now ? null : 0;
-  span.textContent = `${label} ${before} → ${now} (${pct === null ? 'new' : `${pct > 0 ? '+' : ''}${fmt(pct)}%`})`;
+  span.textContent = `${label} ${fmt(before).toLocaleString()} → ${fmt(now).toLocaleString()}${unit} (${pct === null ? 'new' : `${pct > 0 ? '+' : ''}${fmt(pct)}%`})`;
   span.className = pct === null || pct === 0 ? 'muted' : pct > 0 ? 'up' : 'down';
   return span;
 }
@@ -66,7 +70,7 @@ function actions(onEdit, onDelete, name) {
 function setRow(w, i) {
   const li = document.createElement('li');
   const text = document.createElement('span');
-  const weight = w.weight ? `${w.weight} Ib × ` : '';
+  const weight = w.weight ? `${w.weight} lb × ` : '';
   text.textContent = w.sets ? `${w.sets} sets · ${weight}${w.reps} reps` : `Set ${i + 1}: ${weight}${w.reps} reps`;
   li.append(text, actions(() => startEdit('workouts', w), () => remove('workouts', w.id).then(render).catch(fail), `set ${i + 1}`));
   return li;
@@ -82,13 +86,16 @@ function groupRow(group, all) {
   const title = document.createElement('strong');
   title.textContent = group.name;
   const sum = document.createElement('span');
-  sum.textContent = `${t.sets} sets · ${t.reps} reps`;
+  sum.textContent = `${t.sets} sets · ${t.reps} reps${t.weight ? ` · ${fmt(t.weight).toLocaleString()} lb` : ''}`;
   head.append(title, sum);
 
   const cmp = document.createElement('p');
   cmp.className = 'compare';
   const prev = previousTotals(group.name, selected, all);
-  if (prev) cmp.append(`vs ${niceDay(prev.day)}: `, deltaSpan('sets', t.sets, prev.sets), ' · ', deltaSpan('reps', t.reps, prev.reps));
+  if (prev) {
+    cmp.append(`vs ${niceDay(prev.day)}: `, deltaSpan('sets', t.sets, prev.sets));
+    if (t.weight || prev.weight) cmp.append(' · ', deltaSpan('total weight', t.weight, prev.weight, ' lb'));
+  }
   else cmp.textContent = 'No earlier session to compare';
 
   const ol = document.createElement('ol');

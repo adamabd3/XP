@@ -213,7 +213,7 @@ li > strong { color: var(--blue-deep); }
 .group { flex-direction: column; align-items: stretch; gap: 4px; }
 .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .compare { font-size: 14px; color: var(--muted); }
-.compare span { margin: 0; }
+.compare span { margin: 0; font-size: 14px; font-weight: bold; }
 ol.sets { list-style: none; margin-top: 4px; }
 ol.sets li { padding: 4px 0 4px 10px; border-left: 3px solid var(--blue-pale); }
 ol.sets li + li { border-top: 1px dotted var(--gold); }
