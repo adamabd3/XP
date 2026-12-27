@@ -66,7 +66,7 @@ function actions(onEdit, onDelete, name) {
 function setRow(w, i) {
   const li = document.createElement('li');
   const text = document.createElement('span');
-  const weight = w.weight ? `${w.weight} kg × ` : '';
+  const weight = w.weight ? `${w.weight} Ib × ` : '';
   text.textContent = w.sets ? `${w.sets} sets · ${weight}${w.reps} reps` : `Set ${i + 1}: ${weight}${w.reps} reps`;
   li.append(text, actions(() => startEdit('workouts', w), () => remove('workouts', w.id).then(render).catch(fail), `set ${i + 1}`));
   return li;
