@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6fe0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="XP">
+  <title>XP</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stage" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="titlebar">
+      <div class="brand">
+        <svg class="pixel" viewBox="0 0 5 5" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#ffffff" d="M2 0h1v1H2zM1 1h3v1H1zM0 2h5v1H0zM1 3h3v1H1zM2 4h1v1H2z"/>
+        </svg>
+        <span>XP</span>
+      </div>
+      <div class="lvl">
+        <strong id="level">Level 1</strong>
+        <span id="next"></span>
+      </div>
+      <progress id="bar" value="0" max="500" aria-label="Progress to next level"></progress>
+    </header>
+
+    <p id="install-hint" class="hint install" hidden>Install this app: tap Share, then Add to Home Screen.</p>
+
+    <div class="daybar">
+      <button type="button" id="prev-day" class="secondary" aria-label="Previous day">‹</button>
+      <input type="date" id="day" aria-label="Day to view">
+      <button type="button" id="next-day" class="secondary" aria-label="Next day">›</button>
+      <button type="button" id="today" class="secondary">Today</button>
+    </div>
+    <p class="day-label" id="day-label"></p>
+    <p id="error" role="alert"></p>
+
+    <input type="radio" name="tab" id="tab-workout" checked>
+    <input type="radio" name="tab" id="tab-food">
+
+    <main class="screens">
+      <section class="window workout">
+        <div class="window-title">
+          <span>Workout</span>
+          <span class="wbtns" aria-hidden="true"><i></i><i></i><i class="x"></i></span>
+        </div>
+        <div class="window-body">
+          <form id="workout-form">
+            <input name="name" placeholder="Exercise" aria-label="Exercise" required>
+            <input name="weight" type="number" min="0" step="0.5" placeholder="Weight (kg)" aria-label="Weight in kg">
+            <input name="reps" type="number" min="1" placeholder="Reps" aria-label="Reps" required>
+            <button id="workout-submit">Add set</button>
+            <button type="button" id="workout-cancel" class="secondary" hidden>Cancel edit</button>
+          </form>
+          <p class="hint" id="workout-empty" hidden>Nothing logged on this day yet.</p>
+          <ul id="workouts"></ul>
+        </div>
+      </section>
+
+      <section class="window food">
+        <div class="window-title">
+          <span>Food</span>
+          <span class="wbtns" aria-hidden="true"><i></i><i></i><i class="x"></i></span>
+        </div>
+        <div class="window-body">
+          <div class="tracker">
+            <p id="totals" class="muted"></p>
+            <progress id="calbar" value="0" max="2000" hidden aria-label="Calories used this day"></progress>
+            <p id="limit-msg"></p>
+          </div>
+          <form id="meal-form">
+            <select name="type" aria-label="Meal">
+              <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option>
+            </select>
+            <input name="name" placeholder="What did you eat?" aria-label="Food" required>
+            <input name="calories" type="number" min="0" placeholder="Calories" aria-label="Calories" required>
+            <input name="protein" type="number" min="0" step="0.1" placeholder="Protein (g)" aria-label="Protein in grams">
+            <input name="carbs" type="number" min="0" step="0.1" placeholder="Carbs (g)" aria-label="Carbs in grams">
+            <input name="fat" type="number" min="0" step="0.1" placeholder="Fat (g)" aria-label="Fat in grams">
+            <button id="meal-submit">Add meal</button>
+            <button type="button" id="meal-cancel" class="secondary" hidden>Cancel edit</button>
+          </form>
+          <p class="hint" id="food-empty" hidden>Nothing eaten logged on this day yet.</p>
+          <ul id="meals"></ul>
+
+          <h3>Last 7 days</h3>
+          <ul id="week"></ul>
+
+          <form id="limit-form">
+            <input id="limit" type="number" min="1" placeholder="Daily calorie limit" aria-label="Daily calorie limit">
+            <button>Save limit</button>
+          </form>
+
+          <h3>Backup</h3>
+          <div class="backup">
+            <button type="button" id="export" class="secondary">Export backup</button>
+            <button type="button" id="import-btn" class="secondary">Import backup</button>
+            <input type="file" id="import" accept="application/json" hidden>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="taskbar">
+      <label for="tab-workout">Workout</label>
+      <label for="tab-food">Food</label>
+    </nav>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
