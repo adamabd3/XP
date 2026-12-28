@@ -64,6 +64,24 @@
         </div>
       </section>
 
+      <section class="window cardio">
+        <div class="window-title">
+          <span>Cardio</span>
+          <span class="wbtns" aria-hidden="true"><i></i><i></i><i class="x"></i></span>
+        </div>
+        <div class="window-body">
+          <form id="cardio-form">
+            <input name="activity" placeholder="Type" aria-label="Type of cardio" required>
+            <input name="minutes" type="number" min="1" placeholder="Minutes" aria-label="Minutes" required>
+            <button id="cardio-submit">Add cardio</button>
+            <button type="button" id="cardio-cancel" class="secondary" hidden>Cancel edit</button>
+          </form>
+          <p class="sub-total" id="cardio-total"></p>
+          <p class="hint" id="cardio-empty" hidden>No cardio logged on this day yet.</p>
+          <ul id="cardio-list"></ul>
+        </div>
+      </section>
+
       <section class="window food">
         <div class="window-title">
           <span>Food</span>

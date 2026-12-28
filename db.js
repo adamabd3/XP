@@ -1,8 +1,8 @@
 const dbPromise = new Promise((resolve, reject) => {
-  const req = indexedDB.open('xp', 2);
+  const req = indexedDB.open('xp', 3);
   req.onupgradeneeded = () => {
     const db = req.result;
-    for (const name of ['workouts', 'meals']) {
+    for (const name of ['workouts', 'meals', 'cardio']) {
       if (!db.objectStoreNames.contains(name)) {
         db.createObjectStore(name, { keyPath: 'id', autoIncrement: true });
       }
@@ -14,7 +14,7 @@ const dbPromise = new Promise((resolve, reject) => {
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);
 });
- 
+
 async function run(store, mode, action) {
   const db = await dbPromise;
   return new Promise((resolve, reject) => {
@@ -24,7 +24,7 @@ async function run(store, mode, action) {
     tx.onabort = () => reject(tx.error);
   });
 }
- 
+
 const add = (store, item) => run(store, 'readwrite', s => s.add(item));
 const put = (store, item) => run(store, 'readwrite', s => s.put(item));
 const getAll = store => run(store, 'readonly', s => s.getAll());
@@ -32,4 +32,3 @@ const remove = (store, id) => run(store, 'readwrite', s => s.delete(id));
 const clear = store => run(store, 'readwrite', s => s.clear());
 const getSetting = async key => (await run('settings', 'readonly', s => s.get(key)))?.value;
 const setSetting = (key, value) => put('settings', { key, value });
- 

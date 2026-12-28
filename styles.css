@@ -123,6 +123,7 @@ input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
   box-shadow: 5px 6px 0 rgba(42, 41, 51, .14);
 }
 #tab-workout:checked ~ .screens .workout,
+#tab-workout:checked ~ .screens .cardio,
 #tab-food:checked ~ .screens .food { display: block; }
 
 .window-title {
@@ -158,7 +159,7 @@ input:not([type="radio"]):not([type="file"]):not([type="date"]), select {
 }
 input:not([type="radio"]):not([type="file"]):not([type="date"]) { -webkit-appearance: none; appearance: none; }
 input:focus, select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
-input[name="name"], select, form button { grid-column: 1 / -1; }
+input[name="name"], input[name="activity"], select, form button { grid-column: 1 / -1; }
 #limit-form input { grid-column: auto; }
 
 /* buttons: glossy blue, plus a parchment secondary style */
@@ -285,3 +286,5 @@ progress.over::-moz-progress-bar { background: linear-gradient(#ffd8c9, var(--co
 }
 #tab-workout:focus-visible ~ .taskbar label[for="tab-workout"],
 #tab-food:focus-visible ~ .taskbar label[for="tab-food"] { outline: 2px solid #fff; outline-offset: -5px; }
+
+.sub-total { font-weight: bold; color: var(--muted); margin-bottom: 8px; }

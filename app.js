@@ -1,6 +1,6 @@
-const XP = { set: 10, meal: 10 };
+const XP = { set: 10, meal: 10, cardio: 10 };
 const PER_LEVEL = 500;
-const P = { workouts: 'workout', meals: 'meal' };
+const P = { workouts: 'workout', meals: 'meal', cardio: 'cardio' };
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -115,6 +115,16 @@ function mealRow(m) {
   return li;
 }
 
+function cardioRow(c) {
+  const li = document.createElement('li');
+  const title = document.createElement('strong');
+  title.textContent = c.activity;
+  const detail = document.createElement('span');
+  detail.textContent = `${c.minutes} min`;
+  li.append(title, detail, actions(() => startEdit('cardio', c), () => remove('cardio', c.id).then(render).catch(fail), c.activity));
+  return li;
+}
+
 function renderFood(meals, limit) {
   const sum = key => meals.reduce((t, m) => t + (m[key] || 0), 0);
   const cal = sum('calories');
@@ -163,28 +173,31 @@ function startEdit(store, record) {
   const form = $(`${P[store]}-form`);
   const values = store === 'workouts'
     ? { name: record.name, weight: record.weight ?? '', reps: record.reps }
-    : { type: record.type, name: record.name, calories: record.calories, protein: record.protein, carbs: record.carbs, fat: record.fat };
+    : store === 'cardio'
+      ? { activity: record.activity, minutes: record.minutes }
+      : { type: record.type, name: record.name, calories: record.calories, protein: record.protein, carbs: record.carbs, fat: record.fat };
   for (const [k, v] of Object.entries(values)) field(form, k).value = v;
   $(`${P[store]}-submit`).textContent = 'Save changes';
   $(`${P[store]}-cancel`).hidden = false;
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  field(form, 'name').focus();
+  form.querySelector('input').focus();
 }
 
 function cancelEdit(store) {
   editing[store] = null;
   $(`${P[store]}-form`).reset();
-  $(`${P[store]}-submit`).textContent = store === 'workouts' ? 'Add set' : 'Add meal';
+  $(`${P[store]}-submit`).textContent = { workouts: 'Add set', meals: 'Add meal', cardio: 'Add cardio' }[store];
   $(`${P[store]}-cancel`).hidden = true;
 }
 
 async function render() {
   const workouts = await getAll('workouts');
   const meals = await getAll('meals');
+  const cardioAll = await getAll('cardio');
   const limit = await getSetting('calorieLimit');
   const today = dayKey();
 
-  const xp = workouts.length * XP.set + meals.length * XP.meal;
+  const xp = workouts.length * XP.set + meals.length * XP.meal + cardioAll.length * XP.cardio;
   const level = Math.floor(xp / PER_LEVEL) + 1;
   $('level').textContent = `Level ${level}`;
   $('bar').value = xp % PER_LEVEL;
@@ -202,6 +215,11 @@ async function render() {
   const dayMeals = meals.filter(m => dayOf(m) === selected).sort((a, b) => a.id - b.id);
   $('meals').replaceChildren(...dayMeals.map(mealRow));
   $('food-empty').hidden = dayMeals.length > 0;
+  const dayCardio = cardioAll.filter(c => dayOf(c) === selected).sort((a, b) => a.id - b.id);
+  $('cardio-list').replaceChildren(...dayCardio.map(cardioRow));
+  $('cardio-empty').hidden = dayCardio.length > 0;
+  const mins = dayCardio.reduce((t, c) => t + (c.minutes || 0), 0);
+  $('cardio-total').textContent = dayCardio.length ? `${mins} min total` : '';
   renderFood(dayMeals, limit);
   renderWeek(meals, limit);
 }
@@ -211,6 +229,7 @@ function setDay(key) {
   selected = key > today ? today : key;
   cancelEdit('workouts');
   cancelEdit('meals');
+  cancelEdit('cardio');
   render().catch(fail);
 }
 
@@ -220,6 +239,7 @@ $('next-day').onclick = () => setDay(shiftDay(selected, 1));
 $('today').onclick = () => setDay(dayKey());
 $('workout-cancel').onclick = () => cancelEdit('workouts');
 $('meal-cancel').onclick = () => cancelEdit('meals');
+$('cardio-cancel').onclick = () => cancelEdit('cardio');
 
 function connect(store, clean) {
   const form = $(`${P[store]}-form`);
@@ -256,6 +276,8 @@ connect('meals', d => ({
   fat: Number(d.fat) || 0,
 }));
 
+connect('cardio', d => ({ activity: d.activity.trim(), minutes: Number(d.minutes) || 0 }));
+
 $('limit-form').addEventListener('submit', async event => {
   event.preventDefault();
   const value = Number($('limit').value);
@@ -271,10 +293,11 @@ $('export').onclick = async () => {
   try {
     const backup = {
       app: 'xp',
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       workouts: await getAll('workouts'),
       meals: await getAll('meals'),
+      cardio: await getAll('cardio'),
       settings: await getAll('settings'),
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
@@ -304,11 +327,13 @@ $('import').addEventListener('change', async event => {
     return;
   }
   const settings = Array.isArray(data.settings) ? data.settings : [];
+  const cardio = Array.isArray(data.cardio) ? data.cardio : [];
   if (!confirm(`Replace everything on this device with this backup? It has ${data.workouts.length} sets and ${data.meals.length} meals.`)) return;
   try {
-    for (const store of ['workouts', 'meals', 'settings']) await clear(store);
+    for (const store of ['workouts', 'meals', 'cardio', 'settings']) await clear(store);
     for (const w of data.workouts) await put('workouts', w);
     for (const m of data.meals) await put('meals', m);
+    for (const c of cardio) await put('cardio', c);
     for (const s of settings) await put('settings', s);
     $('error').textContent = '';
     await render();
